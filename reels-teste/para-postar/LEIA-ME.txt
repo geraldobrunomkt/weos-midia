@@ -1,0 +1,4 @@
+Coloque aqui os vídeos (.mp4, até 25 MB) pra virar REEL DE TESTE no @agenciaweos.
+Às 9h, 15h e 20h o GitHub publica e apaga daqui.
+Vídeo maior: arraste na release reels-teste-fila.
+Legenda opcional: .txt com o mesmo nome do vídeo.
