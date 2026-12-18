@@ -3,7 +3,7 @@ Publica como REEL DE TESTE (trial reel) no @agenciaweos tudo que estiver em:
   1) reels-teste/para-postar/  (upload pelo site, até 25 MB)
   2) release 'reels-teste-fila' (vídeos grandes)
 Sempre por video_url: o envio direto do arquivo ignora o modo teste e sai reel normal (16/12).
-Depois de publicado, apaga o vídeo e registra em reels-teste/publicados.json."""
+UM vídeo por execução (vários juntos ficam zerados, 17/12). Depois de publicado, apaga o vídeo e registra em reels-teste/publicados.json."""
 import os, sys, json, time, subprocess, urllib.request, urllib.parse, urllib.error, datetime
 
 IG = "17841416894516802"
@@ -86,6 +86,8 @@ def main():
                 if os.path.exists(leg):
                     subprocess.run(["git", "rm", "-q", leg], check=True)
                 registrar(reg, nome, r)
+                print("um por horário: o resto fica pro próximo")
+                return
             except Exception as e:
                 falhas += 1
                 print(f"FALHOU {nome}: {e}")
@@ -111,6 +113,8 @@ def main():
             if leg in nomes:
                 gh("release", "delete-asset", TAG, leg, "-y")
             registrar(reg, nome, r)
+            print("um por horário: o resto fica pro próximo")
+            return
         except Exception as e:
             falhas += 1
             print(f"FALHOU {nome}: {e}")
