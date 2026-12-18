@@ -102,7 +102,7 @@ def main():
     except subprocess.CalledProcessError:
         assets = []
     nomes = {a["name"]: a for a in assets}
-    for a in assets:
+    for a in sorted(assets, key=lambda x: x["name"]):
         nome = a["name"]
         if not nome.lower().endswith(VIDEO):
             continue
