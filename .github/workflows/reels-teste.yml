@@ -1,10 +1,11 @@
 name: Reels de teste
 on:
+  # gatilho principal: tarefa na nuvem do Claude empurra o branch claude/reels-gatilho-* de hora em hora
+  # (o cron do GitHub atrasa horas ou nem dispara nesta conta; fica só de reserva)
+  push:
+    branches: ["claude/reels-gatilho-*"]
   schedule:
-    # um teste a cada 2h, das 9h às 23h BRT; minuto quebrado porque o GitHub descarta hora cheia
-    - cron: "7 12,14,16,18,20,22,0,2 * * *"
-    # reserva: só publica se a de cima não rodou (o script exige 1h50 desde o último)
-    - cron: "37 12,14,16,18,20,22,0,2 * * *"
+    - cron: "17 12-23,0-2 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Publicar como reel de teste
         env:
           FACEBOOK_ACCESS_TOKEN: ${{ secrets.FACEBOOK_ACCESS_TOKEN }}
@@ -28,4 +31,7 @@ jobs:
           git config user.name "reels-teste-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A reels-teste
-          git diff --cached --quiet || (git commit -m "reels de teste publicados" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "reels de teste publicados" && git pull --rebase && git push origin HEAD:main)
+      - name: Apagar branch do gatilho
+        if: always() && github.event_name == 'push'
+        run: git push origin --delete "${GITHUB_REF#refs/heads/}" || true
