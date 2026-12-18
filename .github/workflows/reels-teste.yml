@@ -1,14 +1,10 @@
 name: Reels de teste
 on:
   schedule:
-    # minuto quebrado: o GitHub descarta muita rotina marcada em hora cheia
-    - cron: "7 12 * * *"   # 9h BRT
-    - cron: "7 18 * * *"   # 15h BRT
-    - cron: "7 23 * * *"   # 20h BRT
-    # reserva: se a de cima não rodar, essa pega (fila vazia = não faz nada)
-    - cron: "37 12 * * *"
-    - cron: "37 18 * * *"
-    - cron: "37 23 * * *"
+    # um teste a cada 3h (9h, 12h, 15h, 18h, 21h BRT); minuto quebrado porque o GitHub descarta hora cheia
+    - cron: "7 12,15,18,21,0 * * *"
+    # reserva: só publica se a de cima não rodou (o script exige 2h30 desde o último)
+    - cron: "37 12,15,18,21,0 * * *"
   workflow_dispatch:
 permissions:
   contents: write

@@ -70,6 +70,12 @@ def registrar(reg, nome, r):
 
 def main():
     reg = json.load(open(REG, encoding="utf-8")) if os.path.exists(REG) else []
+    # intervalo mínimo entre testes: a execução reserva (:37) não pode soltar outro logo depois
+    if reg and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+        ult = datetime.datetime.fromisoformat(reg[-1]["publicado_em"].rstrip("Z"))
+        if datetime.datetime.utcnow() - ult < datetime.timedelta(minutes=150):
+            print("último teste saiu há menos de 2h30: espera o próximo horário")
+            return
     falhas = 0
     if os.path.isdir(PASTA):
         for nome in sorted(os.listdir(PASTA)):
