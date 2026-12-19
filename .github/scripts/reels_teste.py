@@ -76,6 +76,16 @@ def main():
         if datetime.datetime.utcnow() - ult < datetime.timedelta(minutes=170):
             print("último teste saiu há menos de 3 h: espera o próximo horário")
             return
+    # janela e cota pedidas pelo Geraldo em 19/12: só das 8h às 22h (Fortaleza) e no máximo 4 por dia
+    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+        agora = datetime.datetime.utcnow() - datetime.timedelta(hours=3)
+        if not (8 <= agora.hour < 22):
+            print("fora da janela 8h-22h: não posta")
+            return
+        hoje = sum(1 for x in reg if (datetime.datetime.fromisoformat(x["publicado_em"].rstrip("Z")) - datetime.timedelta(hours=3)).date() == agora.date())
+        if hoje >= 4:
+            print("já saíram 4 testes hoje: espera amanhã")
+            return
     falhas = 0
     if os.path.isdir(PASTA):
         for nome in sorted(os.listdir(PASTA)):
