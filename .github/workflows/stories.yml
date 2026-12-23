@@ -1,0 +1,52 @@
+name: Stories WEOS
+on:
+  # a rotina "Stories WEOS (nuvem)" empurra o branch com as imagens prontas
+  push:
+    branches: ["claude/stories-*"]
+  schedule:
+    - cron: "38 9,14,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stories
+  cancel-in-progress: false
+jobs:
+  agendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            .github
+            stories/agenda
+      - name: Trazer as imagens do branch pro main
+        run: |
+          git config user.name "stories-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            git fetch -q --depth=1 origin "$GITHUB_REF"
+            for id in $(git ls-tree --name-only FETCH_HEAD stories/agenda/ | xargs -n1 basename -s .json | grep -E '^d-[0-9]{4}-[0-9]{2}-[0-9]{2}$'); do
+              [ -f "stories/agenda/$id.json" ] && continue
+              git sparse-checkout add "stories/$id"
+              git checkout FETCH_HEAD -- "stories/$id" "stories/agenda/$id.json"
+            done
+            git diff --cached --quiet || { git commit -q -m "stories novos"; for i in 1 2 3; do git pull -q --rebase && git push -q origin HEAD:main && break; sleep 5; done; }
+          fi
+          for f in stories/agenda/d-*.json; do [ -f "$f" ] && git sparse-checkout add "stories/$(basename "$f" .json)"; done
+          git show HEAD:stories/agendados.json > stories/agendados.json
+          echo "COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Agendar no Buffer
+        env:
+          BUFFER_API_KEY_WEOS: ${{ secrets.BUFFER_API_KEY_WEOS }}
+        run: python3 .github/scripts/stories_agenda.py
+      - name: Salvar registro
+        if: always()
+        run: |
+          git add --sparse stories/agendados.json
+          git diff --cached --quiet || { git commit -q -m "stories agendados"; for i in 1 2 3; do git pull -q --rebase && git push -q origin HEAD:main && break; sleep 5; done; }
+      - name: Apagar branch
+        if: success() && github.event_name == 'push'
+        run: git push origin --delete "${GITHUB_REF#refs/heads/}" || true
