@@ -33,12 +33,12 @@ def chamar(q, v):
     return r["data"]
 
 
-def base(id_, ultimo):
-    """Link do Pages (o de sempre); se demorar mais de 5 minutos, usa o link direto do GitHub."""
+def base(id_, fotos):
+    """Link do Pages (o de sempre), só quando ele já serve exatamente estas imagens; passou de 5 minutos, usa o link direto do GitHub."""
     fim = time.time() + 300
     while time.time() < fim:
         try:
-            if urllib.request.urlopen(urllib.request.Request(f"{PAGES}/{id_}/{ultimo}", method="HEAD"), timeout=20).status == 200:
+            if all(urllib.request.urlopen(f"{PAGES}/{id_}/{f.name}", timeout=20).read() == f.read_bytes() for f in fotos):
                 return PAGES
         except Exception:
             pass
@@ -69,7 +69,7 @@ def main():
         if len(fotos) != ag["total"]:
             erros.append(f"{id_}: {len(fotos)} imagens, esperava {ag['total']}"); continue
         marcados = ja_no_buffer() if marcados is None else marcados
-        link = base(id_, fotos[-1].name)
+        link = base(id_, fotos)
         if t0 < agora + timedelta(minutes=8):
             t0 = agora.replace(second=0, microsecond=0) + timedelta(minutes=15)
         try:
