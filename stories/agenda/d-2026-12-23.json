@@ -1,0 +1,17 @@
+{
+ "inicio": "2026-12-23T09:00:00-03:00",
+ "total": 8,
+ "tipo": "case",
+ "assunto": "case WEOS: sistema comercial, mesmo time, +66% e 113% da meta",
+ "fonte": "case WEOS (cases.ts do site)",
+ "textos": [
+  "a gente criou um sistema pra uma rede de duas lojas de material de construção. os vendedores não sabiam quanto tinham vendido no dia.",
+  "criamos um painel. ele mostra a meta do mês, quanto já foi vendido e quanto falta pra chegar lá. tudo atualizado sozinho.",
+  "tem um ranking do time, com a porcentagem da meta de cada um. quando vê o próprio nome na lista, o vendedor quer subir.",
+  "e uma lista de clientes que sumiram: quem comprava e parou. vender pra quem já conhece a loja é mais fácil que achar cliente novo.",
+  "no primeiro mês com o sistema, a rede vendeu 66% a mais que no mesmo mês do ano anterior.",
+  "as duas lojas chegaram a 113% da meta, e 8 vendedores bateram a deles, contra 3 ou 4 antes. o time era o mesmo.",
+  "o que todo vendedor devia saber de manhã",
+  "na sua loja, o vendedor sabe hoje quanto falta pra bater a meta? responde aqui."
+ ]
+}
