@@ -1,0 +1,31 @@
+name: Fila do TikTok
+on:
+  # mesmo gatilho dos reels de teste (tarefa na nuvem, de hora em hora, 9h45 às 23h45); o cron fica de reserva
+  push:
+    branches: ["claude/reels-gatilho-*"]
+  schedule:
+    - cron: "27 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tiktok-fila
+  cancel-in-progress: false
+jobs:
+  encaixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Encaixar a fila no Buffer
+        env:
+          BUFFER_API_KEY_GBPLAY: ${{ secrets.BUFFER_API_KEY_GBPLAY }}
+        run: python3 .github/scripts/tiktok_fila.py
+      - name: Salvar
+        if: always()
+        run: |
+          git config user.name "tiktok-fila-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A reels-teste/tiktok
+          git diff --cached --quiet || (git commit -m "fila do TikTok atualizada" && git pull --rebase && git push origin HEAD:main)
