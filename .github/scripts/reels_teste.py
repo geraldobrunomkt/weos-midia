@@ -1,10 +1,10 @@
-"""Roda no GitHub Actions (9h, 15h, 20h BRT).
+"""Roda no GitHub Actions. Sai 1 por período: manhã (9h45), tarde (14h45) e noite (19h45), horário de Natal.
 Publica como REEL DE TESTE (trial reel) no @agenciaweos tudo que estiver em:
   1) reels-teste/para-postar/  (upload pelo site, até 25 MB)
   2) release 'reels-teste-fila' (vídeos grandes)
 Sempre por video_url: o envio direto do arquivo ignora o modo teste e sai reel normal (16/12).
 UM vídeo por execução (vários juntos ficam zerados, 17/12). Depois de publicado, apaga o vídeo e registra em reels-teste/publicados.json."""
-import os, sys, json, time, subprocess, urllib.request, urllib.parse, urllib.error, datetime
+import os, re, sys, json, time, subprocess, urllib.request, urllib.parse, urllib.error, datetime
 
 IG = "17841416894516802"
 V = "v22.0"
@@ -62,6 +62,20 @@ def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
 
+def periodo(d):
+    """3 por dia (pedido do Geraldo em 25/12): 1 manhã, 2 tarde, 3 noite."""
+    for n, ini, fim in ((1, 9, 12), (2, 14, 17), (3, 19, 22)):
+        if ini <= d.hour < fim:
+            return n
+    return 0
+
+
+def liberado(nome, agora, per):
+    """Nome AAAAMMDD-P-assunto.mp4 só sai a partir daquele dia e período (atrasado sai no próximo). Sem data: sai na ordem."""
+    m = re.match(r"(\d{8})-([123])-", nome)
+    return not m or (m[1], int(m[2])) <= (agora.strftime("%Y%m%d"), per)
+
+
 def registrar(reg, nome, r):
     reg.append({"arquivo": nome, **r,
                 "publicado_em": datetime.datetime.utcnow().isoformat() + "Z"})
@@ -76,15 +90,16 @@ def main():
         if datetime.datetime.utcnow() - ult < datetime.timedelta(minutes=170):
             print("último teste saiu há menos de 3 h: espera o próximo horário")
             return
-    # janela e cota pedidas pelo Geraldo em 19/12: só das 8h às 22h (Fortaleza) e no máximo 4 por dia
-    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
-        agora = datetime.datetime.utcnow() - datetime.timedelta(hours=3)
-        if not (8 <= agora.hour < 22):
-            print("fora da janela 8h-22h: não posta")
+    agora = datetime.datetime.utcnow() - datetime.timedelta(hours=3)
+    manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    per = periodo(agora)
+    if not manual:
+        if not per:
+            print("fora dos horários (9h-12h, 14h-17h, 19h-22h): não posta")
             return
-        hoje = sum(1 for x in reg if (datetime.datetime.fromisoformat(x["publicado_em"].rstrip("Z")) - datetime.timedelta(hours=3)).date() == agora.date())
-        if hoje >= 4:
-            print("já saíram 4 testes hoje: espera amanhã")
+        saidas = [datetime.datetime.fromisoformat(x["publicado_em"].rstrip("Z")) - datetime.timedelta(hours=3) for x in reg]
+        if any(d.date() == agora.date() and periodo(d) == per for d in saidas):
+            print("já saiu o teste deste período: espera o próximo")
             return
     falhas = 0
     if os.path.isdir(PASTA):
@@ -115,6 +130,9 @@ def main():
     for a in sorted(assets, key=lambda x: x["name"]):
         nome = a["name"]
         if not nome.lower().endswith(VIDEO):
+            continue
+        if not manual and not liberado(nome, agora, per):
+            print(f"{nome}: programado pra depois")
             continue
         legenda = ""
         leg = os.path.splitext(nome)[0] + ".txt"
