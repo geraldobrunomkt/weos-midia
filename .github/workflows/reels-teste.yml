@@ -25,6 +25,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 .github/scripts/reels_teste.py
+      - name: Encaixar a fila do TikTok no Buffer
+        if: always()
+        continue-on-error: true
+        env:
+          BUFFER_API_KEY_GBPLAY: ${{ secrets.BUFFER_API_KEY_GBPLAY }}
+        run: python3 .github/scripts/tiktok_fila.py
       - name: Salvar
         if: always()
         run: |
