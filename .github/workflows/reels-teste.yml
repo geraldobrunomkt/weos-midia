@@ -3,7 +3,7 @@ on:
   # gatilho principal: tarefa na nuvem do Claude empurra o branch claude/reels-gatilho-* de hora em hora
   # (o cron do GitHub atrasa horas ou nem dispara nesta conta; fica só de reserva)
   push:
-    branches: ["claude/reels-gatilho-*"]
+    branches: ["claude/reels-gatilho-*", "dot/reels-gatilho-*"]
   schedule:
     - cron: "17 12-23,0-2 * * *"
   workflow_dispatch:
