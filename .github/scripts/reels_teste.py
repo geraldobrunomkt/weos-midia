@@ -64,6 +64,10 @@ def gh(*args):
 
 def periodo(d):
     """3 por dia (pedido do Geraldo em 25/12): 1 manhã, 2 tarde, 3 noite."""
+    # Recuperação autorizada: manhã de 28/12/2026 pode sair ao meio-dia.
+    # A mesma janela é usada na contagem do registro, evitando duplicação.
+    if d.date() == datetime.date(2026, 12, 28) and d.hour == 12:
+        return 1
     for n, ini, fim in ((1, 9, 12), (2, 14, 17), (3, 19, 22)):
         if ini <= d.hour < fim:
             return n
