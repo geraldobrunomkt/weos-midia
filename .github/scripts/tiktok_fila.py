@@ -10,6 +10,8 @@ BASE = "https://github.com/geraldobrunomkt/weos-midia/releases/download/tiktok-f
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "reels-teste", "tiktok")
 AG, FE = os.path.join(P, "agenda.json"), os.path.join(P, "feitos.json")
 U = datetime.timezone.utc
+# rodada 2: em 29/12 o Geraldo apagou os 22 da rodada 1; o que saiu antes disso não conta como feito
+RODADA = datetime.datetime(2026, 12, 30, 2, 0, tzinfo=U)
 data = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(U)
 
 
@@ -52,14 +54,15 @@ for a in agenda:
         break
     if a["arquivo"] in feitos:
         continue
-    igual = [p for p in no_buffer if (p["text"] or "").strip() == a["legenda"].strip()]
+    igual = [p for p in no_buffer if (p["text"] or "").strip() == a["legenda"].strip()
+             and p["dueAt"] and data(p["dueAt"]) >= RODADA]
     if igual:  # já está no Buffer: só registra, nunca duplica
         feitos[a["arquivo"]] = {"id": igual[0]["id"], "quando": igual[0]["dueAt"]}
         continue
     if not no_ar(BASE + a["arquivo"]):
         print("ainda não subiu:", a["arquivo"])
         break  # não fura a ordem
-    quando = max(data(a["quando"]), datetime.datetime.now(U) + datetime.timedelta(minutes=10))
+    quando = max(data(a["quando"]), datetime.datetime.now(U) + datetime.timedelta(minutes=2))
     r = q("mutation($i:CreatePostInput!){createPost(input:$i){... on PostActionSuccess{post{id status dueAt}} ... on MutationError{message}}}",
           {"i": {"channelId": CANAL, "text": a["legenda"], "schedulingType": "automatic", "needsApproval": False,
                  "mode": "customScheduled", "dueAt": quando.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
